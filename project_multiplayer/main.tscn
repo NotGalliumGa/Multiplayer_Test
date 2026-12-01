@@ -1,0 +1,38 @@
+[gd_scene load_steps=5 format=3 uid="uid://dmayruauuiyq6"]
+
+[ext_resource type="Script" path="res://src/scenes/MainController.cs" id="1_main"]
+[ext_resource type="Script" path="res://src/network/NetworkManager.cs" id="2_network"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+size = Vector2(30, 30)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
+size = Vector3(30, 1, 30)
+
+[node name="Main" type="Node3D" unique_id=864488752]
+script = ExtResource("1_main")
+
+[node name="WorldCamera" type="Camera3D" parent="."]
+position = Vector3(0, 12, 16)
+rotation_degrees = Vector3(-35, 0, 0)
+current = true
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-50, -30, 0)
+
+[node name="Ground" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.5, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("BoxShape3D_ground")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("PlaneMesh_ground")
+
+[node name="Players" type="Node3D" parent="."]
+
+[node name="NetworkManager" type="Node" parent="."]
+script = ExtResource("2_network")
+
+[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="."]
+spawn_path = NodePath("../Players")
