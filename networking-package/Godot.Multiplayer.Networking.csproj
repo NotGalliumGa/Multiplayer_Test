@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <PackageId>Godot.Multiplayer.Networking</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>NotGalliumGa</Authors>
+    <Description>Reusable ENet multiplayer service source for Godot .NET projects.</Description>
+    <PackageTags>Godot;Multiplayer;ENet</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="../project_multiplayer/src/network/README.md"
+          Pack="true"
+          PackagePath="README.md" />
+    <Content Include="../project_multiplayer/src/network/INetworkService.cs"
+             Pack="true"
+             PackagePath="contentFiles/any/net8.0/addons/godot_multiplayer_networking/INetworkService.cs"
+             BuildAction="Content" />
+    <Content Include="../project_multiplayer/src/network/NetworkManager.cs"
+             Pack="true"
+             PackagePath="contentFiles/any/net8.0/addons/godot_multiplayer_networking/NetworkManager.cs"
+             BuildAction="Content" />
+    <None Include="Godot.Multiplayer.Networking.props"
+          Pack="true"
+          PackagePath="build/Godot.Multiplayer.Networking.props" />
+  </ItemGroup>
+</Project>

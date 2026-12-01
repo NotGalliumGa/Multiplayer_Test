@@ -2,6 +2,10 @@ using Godot;
 
 namespace ProjectMultiplayer.Players;
 
+/// <summary>
+/// Demo player controlled by its multiplayer authority; position and rotation
+/// are synchronized to other peers by Godot's MultiplayerSynchronizer.
+/// </summary>
 public partial class PlayerController : CharacterBody3D
 {
     private const float MoveSpeed = 5.0f;

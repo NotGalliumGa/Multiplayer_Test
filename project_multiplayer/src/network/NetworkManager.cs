@@ -1,8 +1,12 @@
 using System;
 using Godot;
 
-namespace ProjectMultiplayer.Network;
+namespace GodotMultiplayer.Networking;
 
+/// <summary>
+/// ENet implementation of <see cref="INetworkService"/>. It owns the peer
+/// lifecycle and forwards multiplayer events without managing game objects.
+/// </summary>
 public partial class NetworkManager : Node, INetworkService
 {
     private ENetMultiplayerPeer _peer;
@@ -21,6 +25,7 @@ public partial class NetworkManager : Node, INetworkService
 
     public override void _Ready()
     {
+        // Keep the service's public events independent from Godot's MultiplayerAPI.
         Multiplayer.PeerConnected += OnPeerConnected;
         Multiplayer.PeerDisconnected += OnPeerDisconnected;
         Multiplayer.ConnectedToServer += OnConnectedToServer;

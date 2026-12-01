@@ -1,0 +1,39 @@
+name: Release network packages
+
+on:
+  push:
+    tags:
+      - "network-v*"
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Build NuGet package and source archive
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#network-v}"
+          mkdir -p dist/source/addons/godot_multiplayer_networking
+          dotnet pack networking-package/Godot.Multiplayer.Networking.csproj \
+            --configuration Release \
+            --output dist \
+            -p:PackageVersion="$version"
+          cp project_multiplayer/src/network/INetworkService.cs \
+            project_multiplayer/src/network/NetworkManager.cs \
+            dist/source/addons/godot_multiplayer_networking/
+          cp project_multiplayer/src/network/README.md dist/source/README.md
+          (cd dist/source && zip -r "../Godot.Multiplayer.Networking-${version}-source.zip" .)
+          gh release create "$GITHUB_REF_NAME" \
+            "dist/Godot.Multiplayer.Networking.${version}.nupkg" \
+            "dist/Godot.Multiplayer.Networking-${version}-source.zip" \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes

@@ -1,17 +1,21 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using ProjectMultiplayer.Network;
+using GodotMultiplayer.Networking;
 using ProjectMultiplayer.Players;
 
 namespace ProjectMultiplayer.Scenes;
 
+/// <summary>
+/// Runs the multiplayer demo UI and connects the scene to an interchangeable
+/// network service; server-side spawning remains separate from the backend.
+/// </summary>
 public partial class MainController : Node3D
 {
     private const string PlayerScenePath = "res://src/players/Player.tscn";
 
     private readonly List<string> _eventMessages = new();
-    private NetworkManager _network;
+    private INetworkService _network;
     private MultiplayerSpawner _spawner;
     private Node3D _players;
     private Camera3D _worldCamera;
@@ -25,7 +29,14 @@ public partial class MainController : Node3D
 
     public override void _Ready()
     {
-        _network = GetNode<NetworkManager>("NetworkManager");
+        var networkNode = GetNodeOrNull<Node>("NetworkManager");
+        _network = networkNode as INetworkService;
+        if (_network is null)
+        {
+            GD.PushError("The NetworkManager node must implement INetworkService.");
+            return;
+        }
+
         _spawner = GetNode<MultiplayerSpawner>("MultiplayerSpawner");
         _players = GetNode<Node3D>("Players");
         _worldCamera = GetNode<Camera3D>("WorldCamera");
@@ -161,7 +172,7 @@ public partial class MainController : Node3D
         }
 
         _connecting = false;
-        SpawnPlayer(_network.Multiplayer.GetUniqueId());
+        SpawnPlayer(Multiplayer.GetUniqueId());
         AddEventMessage("Hosting started.");
         UpdateConnectionState();
     }
@@ -213,6 +224,7 @@ public partial class MainController : Node3D
 
     private void SpawnPlayer(long peerId)
     {
+        // MultiplayerSpawner may only be instructed to create players by the server.
         if (!_network.IsServer)
         {
             return;

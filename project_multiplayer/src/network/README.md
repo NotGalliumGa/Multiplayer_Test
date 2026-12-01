@@ -1,11 +1,51 @@
 # Networking and multiplayer test
 
-The network layer is split into two small pieces:
+This repository is a reusable networking reference and a small playable test scene. The network layer is split into two small pieces:
 
-- `INetworkService` describes the host/join/disconnect contract.
+- `INetworkService` describes the backend-neutral host/join/disconnect contract and lifecycle events.
 - `NetworkManager` implements that contract with Godot's `MultiplayerAPI` and ENet. It owns the peer lifecycle and exposes connection events; it does not spawn gameplay objects.
 
-The main scene uses the network manager to run a small multiplayer playground. Each peer gets a controllable capsule. `MultiplayerSpawner` creates/destroys players, and each player's `MultiplayerSynchronizer` replicates its position and rotation from that player's authority.
+The main scene resolves its network node through `INetworkService`, so another `Node` implementing the same contract can be selected in the scene without changing the demo controller. The current implementation is ENet; other transports are not implemented yet.
+
+The scene is a small multiplayer playground. Each peer gets a controllable capsule. `MultiplayerSpawner` creates/destroys players, and each player's `MultiplayerSynchronizer` replicates its position and rotation from that player's authority.
+
+## Reuse the networking implementation
+
+The current package contains the shared interface and the ENet implementation. It does not include the demo UI, player scene/controller, or gameplay spawning. Packages target Godot .NET projects and have been set up for the project's Godot .NET SDK 4.6.2 / .NET 8 environment; they do not work in GDScript-only projects.
+
+Choose one installation method:
+
+### Source ZIP
+
+1. Download the `Godot.Multiplayer.Networking-<version>-source.zip` asset from a [GitHub Release](https://github.com/NotGalliumGa/Multiplayer_Test/releases).
+2. Copy `addons/godot_multiplayer_networking/` into the same path in your Godot project.
+3. Build the project with the Godot .NET editor. The C# sources are compiled as part of the project.
+4. Attach `NetworkManager.cs` to a `Node` named `NetworkManager`, or instantiate it from C# and add it to the scene tree.
+
+### NuGet package
+
+1. Download the `Godot.Multiplayer.Networking.<version>.nupkg` asset from a [GitHub Release](https://github.com/NotGalliumGa/Multiplayer_Test/releases) into a local folder such as `packages/`.
+2. From your Godot .NET project directory, add the package from that local source:
+
+   ```sh
+   dotnet add package Godot.Multiplayer.Networking --version <version> --source ./packages
+   ```
+
+3. Build the project with the Godot .NET editor. The package adds the C# source files to compilation; it does not contain a prebuilt Godot assembly.
+4. To create the ENet service from a C# node script:
+
+   ```csharp
+   using GodotMultiplayer.Networking;
+
+   var network = new NetworkManager { Name = "NetworkManager" };
+   AddChild(network);
+   ```
+
+Do not install both formats at once, as that would compile the same classes twice. Releases are created by pushing a tag named `network-v<version>`; the release contains both package assets.
+
+## Add another backend
+
+Implement `INetworkService` on a `Node` and connect it to Godot's multiplayer events, keeping transport lifecycle handling in that service. Add the new C# source alongside the interface, then select that node in the demo scene in place of its current `NetworkManager` node. The demo controller depends only on the interface; gameplay spawning and player replication remain in their existing scene scripts.
 
 ## Run the playground
 

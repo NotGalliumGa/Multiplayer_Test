@@ -1,0 +1,6 @@
+<Project>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)..\contentFiles\any\net8.0\addons\godot_multiplayer_networking\*.cs"
+             Link="addons\godot_multiplayer_networking\%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>
